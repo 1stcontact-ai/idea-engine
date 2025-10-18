@@ -1,0 +1,835 @@
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Website Title</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+
+/* --- [Existing Styles - Mostly Unchanged] --- */
+
+/* Enhanced loading animation */
+.loading-skeleton {
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+.loading-item {
+  width: 100%;
+  height: 20px;
+  margin-bottom: 8px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Menu base styles */
+.main-nav {
+  padding: 1rem 0;
+  position: relative; /* Crucial for positioning the mobile menu */
+  z-index: 100;
+}
+
+.nav-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* On desktop, the header is centered */
+.header-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Center the whole block */
+  gap: 3rem;
+}
+
+/* Header and logo styles */
+.logo { flex-shrink: 0; }
+.logo a { display: block; line-height: 0; }
+.logo img {
+  height: 100px;
+  width: 200px;
+  object-fit: contain;
+}
+
+/* Desktop nav and buttons */
+.nav-wrapper {
+  /* This wrapper helps group the navigation links */
+}
+.header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-shrink: 0;
+}
+
+.nav-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 2rem;
+}
+
+.nav-item { position: relative; }
+
+.nav-link, .header-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.5rem 0;
+  display: block;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+  font-size: 0.855rem;
+}
+.header-link { font-size: 0.81rem; }
+.nav-link:hover, .header-link:hover { color: #60a5fa; }
+
+/* --- [Button Styles - Unchanged] --- */
+.btnb {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+  font-size: 0.7875rem;
+}
+.btnb-primary { background-color: #F27F59; color: white; }
+.btnb-primary:hover { background-color: #e06b47; transform: translateY(-1px); }
+.btnb-secondary { background-color: transparent; color: white; border: 2px solid white; }
+.btnb-secondary:hover { background-color: white; color: #041b4b; }
+.btnb-block { display: block; width: 100%; text-align: center; margin-bottom: 0.5rem; }
+
+/* --- [Mega Menu Styles - Unchanged] --- */
+.nav-item:hover .mega-menu-dropdown {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+.mega-menu-dropdown {
+  transform: translateY(-10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease-in-out;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: linear-gradient(135deg, #4c1d95 0%, #2563eb 100%);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 2rem;
+  min-width: 600px;
+  max-width: 950px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1000;
+  text-align: left;
+}
+.menu-grid { display: grid; gap: 1.5rem; }
+.menu-grid.two-columns { grid-template-columns: repeat(2, 1fr); }
+.menu-grid.three-columns { grid-template-columns: repeat(3, 1fr); }
+.menu-grid.four-columns { grid-template-columns: repeat(4, 1fr); }
+.menu-column h4 { color: white; font-size: 0.7875rem; font-weight: 600; text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 0.05em; }
+.submenu { list-style: none; padding: 0; margin: 0; }
+.submenu li { margin-bottom: 0.25rem; }
+.submenu a { color: white; text-decoration: none; font-size: 0.7875rem; display: flex; align-items: center; padding: 0.35rem 0; transition: color 0.2s ease; white-space: nowrap; }
+.submenu a:hover { color: #60a5fa; }
+.submenu i { margin-right: 0.75rem; width: 1.25em; text-align: center; color: #60a5fa; font-size: 0.875rem; flex-shrink: 0; }
+.fa-fw { width: 1.25em !important; text-align: center; }
+
+/* --- [NEW & REFACTORED: Mobile Menu Styles] --- */
+
+/* Mobile Hamburger Button */
+.mobile-menu-button {
+  display: none; /* Hidden by default */
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem; /* Larger tap target */
+  cursor: pointer;
+  padding: 0.5rem;
+  z-index: 101; /* Above the main nav */
+}
+
+/* Mobile Menu Container */
+.mobile-menu {
+  display: block;
+  position: absolute;
+  top: 100%; /* Position right below the header */
+  left: 0;
+  right: 0;
+  background: #041b4b; /* Using a solid brand color for mobile dropdown */
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  
+  /* Smooth transition for slide-down effect */
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, visibility 0.4s;
+  padding: 0 1rem;
+}
+
+/* The ".show" class (toggled by JS) makes the menu visible */
+.mobile-menu.show {
+  max-height: 100vh; /* Large value to allow for content */
+  opacity: 1;
+  visibility: visible;
+  padding: 1rem;
+}
+
+/* Mobile Navigation List */
+.mobile-nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.mobile-nav-list li {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mobile-nav-list li:last-child {
+  border-bottom: none;
+}
+.mobile-nav-list a {
+  display: block;
+  padding: 1rem 0;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: color 0.2s ease;
+}
+.mobile-nav-list a:hover {
+  color: #60a5fa;
+}
+
+/* Mobile Buttons Area */
+.mobile-buttons {
+  padding: 1.5rem 0 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Font for all navigation elements */
+.main-nav, .nav-link, .mega-menu-dropdown, .submenu a, .header-link,
+.btnb, .mobile-menu, .mobile-nav-list a {
+  font-family: 'Montserrat', sans-serif;
+}
+
+
+/* --- [REFACTORED: Media Queries for Mobile View] --- */
+
+@media (max-width: 1024px) {
+  /* Hide desktop navigation elements */
+  .nav-wrapper,
+  .header-buttons {
+    display: none;
+  }
+
+  /* Show the hamburger button */
+  .mobile-menu-button {
+    display: block;
+  }
+  
+  /* Change header layout to space-between for logo and hamburger */
+  .header-layout {
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .logo img {
+    height: 75px;
+    width: 150px;
+  }
+  
+  .main-nav {
+    padding: 0.75rem 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .logo img {
+    height: 60px;
+    width: 120px;
+  }
+
+  .nav-container {
+    padding: 0 1rem;
+  }
+
+  /* On mobile, make the mega menu a simple list */
+  .mega-menu-dropdown {
+    min-width: 90vw;
+    max-width: 95vw;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 1.5rem;
+  }
+  .nav-item:hover .mega-menu-dropdown {
+    transform: translateX(-50%) translateY(0);
+  }
+  .menu-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+</style>
+
+
+<nav class="main-nav">
+  <div class="nav-container">
+    <div class="header-layout">
+      <div class="logo">
+        <a href="https://1stcontact.ai">
+          <img src="https://assets.cdn.filesafe.space/ZxV6a5v2dtZF5cAAOedY/media/68c427a58c828c0b4cec0657.png"
+               alt="1stContact.ai Logo best crm for smb">
+        </a>
+      </div>
+      
+      <div class="nav-wrapper">
+        <ul id="main-navigation" class="nav-list">
+          <li class="nav-item group">
+            <a href="https://1stcontact.ai/company/about" class="nav-link">About</a>
+            <div class="mega-menu-dropdown">
+              <div class="menu-grid three-columns">
+                <div class="menu-column">
+                  <h4>Company</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/company/about"><i class="fas fa-building fa-fw"></i><span>About Us</span></a></li>
+                    <li><a href="https://1stcontact.ai/company/careers"><i class="fas fa-briefcase fa-fw"></i><span>Careers</span></a></li>
+                    <li><a href="https://1stcontact.ai/company/leadership-team-1stcontact"><i class="fas fa-users fa-fw"></i><span>Leadership Team</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/learning"><i class="fas fa-users fa-fw"></i><span>1stContact.ai Learning</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Partners & Community</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/legal/dei"><i class="fas fa-star fa-fw"></i><span>Diversity, Equity and Inclusion</span></a></li>
+                    <li><a href="https://1stcontact.ai/company/partners"><i class="fas fa-handshake fa-fw"></i><span>Partners</span></a></li>
+                    <li><a href="https://1stcontact.ai/1stcontact-testimonials"><i class="fas fa-star fa-fw"></i><span>Testimonials</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Contact</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/contact"><i class="fas fa-phone fa-fw"></i><span>Contact Sales</span></a></li>
+                    <li><a href="https://1stcontact.ai/knowledge-base"><i class="fas fa-book fa-fw"></i><span>Support Center</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+
+         <!-- This is the updated navigation item with the new section -->
+            <li class="nav-item group">
+                <a href="https://1stcontact.ai/products" class="nav-link">Products</a>
+                <div class="mega-menu-dropdown">
+                    <!-- The class is updated to 'four-columns' -->
+                    <div class="menu-grid four-columns">
+                        <div class="menu-column">
+                            <h4>Core Plans</h4>
+                            <ul class="submenu">
+                                <li><a href="https://1stcontact.ai/start-your-enterprise-unlimited-plan"><i class="fas fa-gem fa-fw"></i><span>Enterprise Unlimited Plan</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/free-forever-plan"><i class="fas fa-seedling fa-fw"></i><span>Free Forever Details</span></a></li>
+                                <li><a href="https://1stcontact.ai/start-your-free-forever-plan"><i class="fas fa-leaf fa-fw"></i><span>Free Forever Plan</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/professional-plan"><i class="fas fa-business-time fa-fw"></i><span>Professional Details</span></a></li>
+                                <li><a href="https://1stcontact.ai/start-your-professional-plan"><i class="fas fa-briefcase fa-fw"></i><span>Professional Plan</span></a></li>
+                            </ul>
+                        </div>
+                        <div class="menu-column">
+                            <h4>Bundles & Add-ons</h4>
+                            <ul class="submenu">
+                                <li><a href="https://1stcontact.ai/products/alacart-products"><i class="fas fa-shopping-basket fa-fw"></i><span>Alacart Products</span></a></li>
+                                <li><a href="https://1stcontact.ai/add-ons"><i class="fas fa-puzzle-piece fa-fw"></i><span>All Add-ons</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/appointment-booking"><i class="fas fa-calendar-check fa-fw"></i><span>Appointment Booking</span></a></li>
+                                <li><a href="https://1stcontact.ai/features/business-phone-system"><i class="fas fa-phone-volume fa-fw"></i><span>Business Phone System</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/complete-business-bundle"><i class="fas fa-box-open fa-fw"></i><span>Complete Business Bundle</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/email-marketing"><i class="fas fa-envelope-open-text fa-fw"></i><span>Email Marketing</span></a></li>
+                            </ul>
+                        </div>
+                        <div class="menu-column">
+                            <h4>Getting Started</h4>
+                            <ul class="submenu">
+                                <li><a href="https://1stcontact.ai/schedule-a-demo"><i class="fas fa-desktop fa-fw"></i><span>Schedule a Demo</span></a></li>
+                                <li><a href="https://1stcontact.ai/crm-free-trial"><i class="fas fa-play-circle fa-fw"></i><span>Start Free Trial</span></a></li>
+                                <li><a href="https://1stcontact.ai/products/try-a-free-plan"><i class="fas fa-hand-point-right fa-fw"></i><span>Try a Free Plan</span></a></li>
+                            </ul>
+                        </div>
+                        <!-- New 'Solutions' column added here -->
+                        <div class="menu-column">
+                            <h4>Solutions</h4>
+                            <ul class="submenu">
+                                <li><a href="https://1stcontact.ai/solutions"><i class="fas fa-bullseye fa-fw"></i><span>All Solutions</span></a></li>
+                                <li><a href="https://1stcontact.ai/solutions/ai-marketing-tools"><i class="fas fa-robot fa-fw"></i><span>AI Marketing Tools</span></a></li>
+                                <li><a href="https://1stcontact.ai/solutions/crm-for-agencies"><i class="fas fa-building fa-fw"></i><span>CRM for Agencies</span></a></li>
+                                <li><a href="https://1stcontact.ai/solutions/crm-for-startups"><i class="fas fa-rocket fa-fw"></i><span>CRM for Startups</span></a></li>
+                                <li><a href="https://1stcontact.ai/solutions/crm-for-solopreneurs"><i class="fas fa-user-tie fa-fw"></i><span>CRM for Solopreneurs</span></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+          <li class="nav-item group">
+            <a href="https://1stcontact.ai/features" class="nav-link">Features</a>
+            <div class="mega-menu-dropdown">
+              <div class="menu-grid four-columns">
+                <div class="menu-column">
+                  <h4>AI Features</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/ai-email-writing"><i class="fas fa-magic fa-fw"></i><span>AI Email Writing</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/ai-first-features"><i class="fas fa-robot fa-fw"></i><span>AI First Features</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/ai-imaging-creation"><i class="fas fa-image fa-fw"></i><span>AI Imaging Creation</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/lead-scoring"><i class="fas fa-brain fa-fw"></i><span>AI Lead Scoring</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/ai-voice-assistant"><i class="fas fa-microphone-alt fa-fw"></i><span>AI Voice Assistant</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/blogging-ai"><i class="fas fa-blog fa-fw"></i><span>Blogging AI</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/content-ai"><i class="fas fa-feather-alt fa-fw"></i><span>Content AI</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/content-creation"><i class="fas fa-pen-fancy fa-fw"></i><span>Content Creation</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/predictive-analytics"><i class="fas fa-chart-pie fa-fw"></i><span>Predictive Analytics</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/program-ai-team-learn-crm"><i class="fas fa-users-cog fa-fw"></i><span>Program AI Team</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/smart-chatbot"><i class="fas fa-comment-dots fa-fw"></i><span>Smart Chatbot</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Sales & CRM</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/crm"><i class="fas fa-address-book fa-fw"></i><span>CRM</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/lead-capture"><i class="fas fa-magnet fa-fw"></i><span>Lead Capture</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/crm-management"><i class="fas fa-users fa-fw"></i><span>Lead Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/pipeline-management"><i class="fas fa-stream fa-fw"></i><span>Pipeline Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/sales-pipeline"><i class="fas fa-filter fa-fw"></i><span>Sales Pipeline</span></a></li>
+                  </ul>
+                  <h4>Marketing</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/automation"><i class="fas fa-cogs fa-fw"></i><span>Automation</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/automations"><i class="fas fa-robot fa-fw"></i><span>Automations</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/marketing-automation-email-sms-campaigns"><i class="fas fa-mail-bulk fa-fw"></i><span>Email & SMS Campaigns</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/email-builder"><i class="fas fa-envelope-square fa-fw"></i><span>Email Builder</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/email-templates"><i class="fas fa-inbox fa-fw"></i><span>Email Templates</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/forms"><i class="fab fa-wpforms fa-fw"></i><span>Forms & Surveys</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/funnels"><i class="fas fa-funnel-dollar fa-fw"></i><span>Funnels</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/social-media-scheduling"><i class="fas fa-share-alt fa-fw"></i><span>Social Media Scheduling</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/surveys"><i class="fas fa-poll-h fa-fw"></i><span>Surveys</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/website-builder"><i class="fas fa-laptop-code fa-fw"></i><span>Website Builder</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Communication</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/business-phone-system"><i class="fas fa-phone fa-fw"></i><span>Business Phone System</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/customer-conversations"><i class="fas fa-comments fa-fw"></i><span>Customer Conversations</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/live-chat-widgets"><i class="fas fa-comment fa-fw"></i><span>Live Chat Widgets</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/unified-communications-dms-facebook-chat-sms-instagram"><i class="fas fa-comments fa-fw"></i><span>Unified Communications</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/web-chat-widgets"><i class="fas fa-comment-alt fa-fw"></i><span>Web Chat Widgets</span></a></li>
+                  </ul>
+                  <h4>Operations</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/document-management-features"><i class="fas fa-file-invoice fa-fw"></i><span>Document Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/document-storage"><i class="fas fa-archive fa-fw"></i><span>Document Storage</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/online-appointments"><i class="fas fa-calendar-check fa-fw"></i><span>Online Appointments</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/online-community-memberships-loyality"><i class="fas fa-users-crown fa-fw"></i><span>Online Communities</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/online-scheduling"><i class="fas fa-calendar-alt fa-fw"></i><span>Online Scheduling</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/payment-processing"><i class="fas fa-credit-card fa-fw"></i><span>Payment Processing</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/reputation-management"><i class="fas fa-trophy fa-fw"></i><span>Reputation Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/review-management"><i class="fas fa-star-half-alt fa-fw"></i><span>Review Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/team-management"><i class="fas fa-sitemap fa-fw"></i><span>Team Management</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Platform & Analytics</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/features/advanced-reporting"><i class="fas fa-chart-area fa-fw"></i><span>Advanced Reporting</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/affiliate-management"><i class="fas fa-handshake fa-fw"></i><span>Affiliate Management</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/analytics-and-reporting"><i class="fas fa-chart-line fa-fw"></i><span>Analytics & Reporting</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/api-access-integrations"><i class="fas fa-code fa-fw"></i><span>API Access</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/app-integrations"><i class="fas fa-plug fa-fw"></i><span>App Integrations</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/app-marketplace"><i class="fas fa-store fa-fw"></i><span>App Marketplace</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/attribution-reporting"><i class="fas fa-route fa-fw"></i><span>Attribution Reporting</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/audit-logs"><i class="fas fa-history fa-fw"></i><span>Audit Logs</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/bulk-actions"><i class="fas fa-layer-group fa-fw"></i><span>Bulk Actions</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/call-reporting"><i class="fas fa-phone-square-alt fa-fw"></i><span>Call Reporting</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/compliance-hippa-pci-soxii"><i class="fas fa-check-double fa-fw"></i><span>Compliance (HIPAA, PCI)</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/custom-data-automations"><i class="fas fa-exchange-alt fa-fw"></i><span>Custom Data Automations</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/custom-integrations"><i class="fas fa-cog fa-fw"></i><span>Custom Integrations</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/desktop-apps"><i class="fas fa-desktop fa-fw"></i><span>Desktop Apps</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/enterprise-reporting-dashboards-real-time"><i class="fas fa-chart-bar fa-fw"></i><span>Enterprise Reporting</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/list-segmentation"><i class="fas fa-tags fa-fw"></i><span>List Segmentation</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/mobile-apps"><i class="fas fa-mobile-alt fa-fw"></i><span>Mobile Apps</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/reselling-options"><i class="fas fa-store-alt fa-fw"></i><span>Reselling Options</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/security"><i class="fas fa-shield-alt fa-fw"></i><span>Security</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/1stcontact-security-privacy-compliance"><i class="fas fa-lock fa-fw"></i><span>Security, Privacy & Compliance</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/white-label-mobile-app"><i class="fas fa-mobile fa-fw"></i><span>White Label Mobile App</span></a></li>
+                    <li><a href="https://1stcontact.ai/features/white-labeling-options"><i class="fas fa-palette fa-fw"></i><span>White-Labeling Options</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item group">
+            <a href="https://1stcontact.ai/integrations" class="nav-link">Integrations</a>
+            <div class="mega-menu-dropdown">
+              <div class="menu-grid four-columns">
+                <div class="menu-column">
+                  <h4>Featured CRM & Sales</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/activecampaign-integration"><i class="fas fa-envelope fa-fw"></i><span>ActiveCampaign</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/hubspot"><i class="fab fa-hubspot fa-fw"></i><span>HubSpot</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/pipedrive"><i class="fas fa-chart-line fa-fw"></i><span>Pipedrive</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/salesforce"><i class="fab fa-salesforce fa-fw"></i><span>Salesforce</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/zapier"><i class="fas fa-plug fa-fw"></i><span>Zapier</span></a></li>
+                  </ul>
+                  <h4>E-commerce</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/amazon-seller-central"><i class="fab fa-amazon fa-fw"></i><span>Amazon Seller Central</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/magento"><i class="fas fa-shopping-bag fa-fw"></i><span>Magento</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/printful"><i class="fas fa-print fa-fw"></i><span>Printful</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/shopify"><i class="fab fa-shopify fa-fw"></i><span>Shopify</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/woo-commerce"><i class="fab fa-wordpress fa-fw"></i><span>WooCommerce</span></a></li>
+                  </ul>
+                </div>
+                
+                <div class="menu-column">
+                  <h4>Payment Processors</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/authorize-net"><i class="fas fa-credit-card fa-fw"></i><span>Authorize.Net</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/deposyt"><i class="fas fa-university fa-fw"></i><span>Deposyt</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/east-pay-direct"><i class="fas fa-coins fa-fw"></i><span>East Pay Direct</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/noomerik"><i class="fas fa-wallet fa-fw"></i><span>Noomerik</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/paypal"><i class="fab fa-paypal fa-fw"></i><span>PayPal</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/paymob"><i class="fas fa-mobile-alt fa-fw"></i><span>PayMob</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/paystack"><i class="fas fa-layer-group fa-fw"></i><span>Paystack</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/paytabs"><i class="fas fa-money-check-alt fa-fw"></i><span>PayTabs</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/razorpay"><i class="fas fa-university fa-fw"></i><span>Razorpay</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/stripe"><i class="fab fa-stripe-s fa-fw"></i><span>Stripe</span></a></li>
+                  </ul>
+                </div>
+
+                <div class="menu-column">
+                  <h4>Social Media & Communication</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/facebook"><i class="fab fa-facebook fa-fw"></i><span>Facebook</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/instagram"><i class="fab fa-instagram fa-fw"></i><span>Instagram</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/linkedin"><i class="fab fa-linkedin fa-fw"></i><span>LinkedIn</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/slack"><i class="fab fa-slack fa-fw"></i><span>Slack</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/whatsapp-business"><i class="fab fa-whatsapp fa-fw"></i><span>WhatsApp Business</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/twitter-x"><i class="fab fa-x-twitter fa-fw"></i><span>X (Twitter)</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/youtube"><i class="fab fa-youtube fa-fw"></i><span>YouTube</span></a></li>
+                  </ul>
+                  <h4>Productivity</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/asana"><i class="fas fa-tasks fa-fw"></i><span>Asana</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/clickup"><i class="fas fa-mouse-pointer fa-fw"></i><span>ClickUp</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/google-calendar"><i class="fab fa-google fa-fw"></i><span>Google Calendar</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/jira"><i class="fab fa-atlassian fa-fw"></i><span>Jira</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/monday-com"><i class="fas fa-calendar-week fa-fw"></i><span>Monday.com</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/trello"><i class="fab fa-trello fa-fw"></i><span>Trello</span></a></li>
+                  </ul>
+                </div>
+
+                <div class="menu-column">
+                  <h4>Video & Communication</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/google-meet"><i class="fab fa-google fa-fw"></i><span>Google Meet</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/microsoft-teams"><i class="fab fa-microsoft fa-fw"></i><span>Microsoft Teams</span></a></li>
+                    <li><a href="https://1stcontact.ai/integrations/zoom"><i class="fas fa-video fa-fw"></i><span>Zoom</span></a></li>
+                  </ul>
+                  <h4>Specialized</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/integrations/weedmaps"><i class="fas fa-leaf fa-fw"></i><span>Weedmaps</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+
+ <li class="nav-item group">
+            <a href="https://1stcontact.ai/industries" class="nav-link">Industries</a>
+            <div class="mega-menu-dropdown">
+              <div class="menu-grid four-columns">
+                <div class="menu-column">
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/industry/agriculture"><i class="fas fa-tractor fa-fw"></i><span>Agriculture</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/automotive"><i class="fas fa-car fa-fw"></i><span>Automotive</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/beauty-cosmetics"><i class="fas fa-spa fa-fw"></i><span>Beauty & Cosmetics</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/cannabis"><i class="fas fa-cannabis fa-fw"></i><span>Cannabis</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/e-commerce"><i class="fas fa-shopping-cart fa-fw"></i><span>E-Commerce</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/industry/education"><i class="fas fa-graduation-cap fa-fw"></i><span>Education</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/finance"><i class="fas fa-university fa-fw"></i><span>Finance</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/insurance"><i class="fas fa-shield-alt fa-fw"></i><span>Insurance</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/legal"><i class="fas fa-gavel fa-fw"></i><span>Legal</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/industry/marketing-agency"><i class="fas fa-bullhorn fa-fw"></i><span>Marketing Agency</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/medical"><i class="fas fa-stethoscope fa-fw"></i><span>Medical</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/non-profit"><i class="fas fa-hand-holding-heart fa-fw"></i><span>Non-Profit</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/professional-services"><i class="fas fa-briefcase fa-fw"></i><span>Professional Services</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/industry/real-estate"><i class="fas fa-home fa-fw"></i><span>Real Estate</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/retail"><i class="fas fa-store fa-fw"></i><span>Retail</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/technology"><i class="fas fa-microchip fa-fw"></i><span>Technology</span></a></li>
+                    <li><a href="https://1stcontact.ai/industry/telecommunications"><i class="fas fa-tower-broadcast fa-fw"></i><span>Telecommunications</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item group">
+            <a href="https://1stcontact.ai/resources" class="nav-link">Resources</a>
+            <div class="mega-menu-dropdown">
+              <div class="menu-grid three-columns">
+                <div class="menu-column">
+                  <h4>Learning Center</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/resources/add-on-add-on-calculator"><i class="fas fa-plus-circle fa-fw"></i><span>Add-on Calculator</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/cost-calculator-show-savings"><i class="fas fa-calculator fa-fw"></i><span>Cost Calculator</span></a></li>
+                    <li><a href="https://1stcontact.ai/setup"><i class="fas fa-cog fa-fw"></i><span>DYI: Setup Configurator</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/faq"><i class="fas fa-info-circle fa-fw"></i><span>FAQ</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/payment-processors-fee-information"><i class="fas fa-info fa-fw"></i><span>Payment Processor Fees</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/training-videos"><i class="fas fa-play-circle fa-fw"></i><span>Training Videos</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/weekly-1stcontact-webinar"><i class="fas fa-chalkboard-teacher fa-fw"></i><span>Weekly Webinar</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/ai-demo-videos"><i class="fas fa-chalkboard-teacher fa-fw"></i><span>Watch AI In Action</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/what-is-a-crm"><i class="fas fa-question-circle fa-fw"></i><span>What is a CRM?</span></a></li>
+                  </ul>
+                </div>
+          <div class="menu-column">
+                  <h4>Comparisons</h4>
+                  <ul class="submenu">
+                    <li><a href="https://1stcontact.ai/resources/crm-comparison"><i class="fas fa-tasks fa-fw"></i><span>All Comparisons</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-activecampaign"><i class="fas fa-balance-scale fa-fw"></i><span>vs ActiveCampaign</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-aiq"><i class="fas fa-balance-scale fa-fw"></i><span>vs Alpine IQ</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-clickfunnels"><i class="fas fa-balance-scale fa-fw"></i><span>vs ClickFunnels</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-hubspot"><i class="fas fa-balance-scale fa-fw"></i><span>vs HubSpot</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-klaviyo"><i class="fas fa-balance-scale fa-fw"></i><span>vs Klaviyo</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-salesforce"><i class="fas fa-balance-scale fa-fw"></i><span>vs Salesforce</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-sharpspring"><i class="fas fa-balance-scale fa-fw"></i><span>vs SharpSpring</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-vendasta"><i class="fas fa-balance-scale fa-fw"></i><span>vs Vendasta</span></a></li>
+                    <li><a href="https://1stcontact.ai/case-studies/case-study-1stcontact-v-zoho"><i class="fas fa-balance-scale fa-fw"></i><span>vs Zoho</span></a></li>
+                  </ul>
+                </div>
+                <div class="menu-column">
+                  <h4>Support</h4>
+                  <ul class="submenu">
+                       <li><a href="https://1stcontact.ai/resources/learning"><i class="fas fa-users fa-fw"></i><span>1stContact.ai Learning</span></a></li>
+                    <li><a href="https://1stcontact.ai/resources/api-documentation"><i class="fas fa-code fa-fw"></i><span>API Documentation</span></a></li>
+                    <li><a href="https://1stcontact.ai/contact"><i class="fas fa-headset fa-fw"></i><span>Contact Support</span></a></li>
+                     <li><a href="https://1stcontact.ai/resources/ai-demo-videos"><i class="fas fa-chalkboard-teacher fa-fw"></i><span>Watch AI In Action</span></a></li>
+                    <li><a href="https://1stcontact.ai/knowledge-base"><i class="fas fa-book-open fa-fw"></i><span>Knowledge Base</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="header-buttons">
+        <a href="https://blog.1stcontact.ai" class="header-link">Blog</a>
+        <a href="https://crm.1stcontact.ai" class="header-link">Login</a>
+         <a href="https://1stcontact.ai/contact" class="header-link">Contact Us</a>
+        <a href="https://1stcontact.ai/crm-free-trial?" class="btnb btnb-primary">Start Free Trial</a>
+        <a href="https://1stcontact.ai/schedule-a-demo?" class="btnb btnb-secondary">Schedule Demo</a>
+      </div>
+
+      <button id="mobile-menu-button" class="mobile-menu-button">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu">
+    <ul class="mobile-nav-list">
+      <li><a href="https://1stcontact.ai/company/about">About</a></li>
+       <li><a href="https://1stcontact.ai/products">Products</a></li>
+      <li><a href="https://1stcontact.ai/features">Features</a></li>
+      <li><a href="https://1stcontact.ai/integrations">Integrations</a></li>
+      <li><a href="https://1stcontact.ai/industries">Industries</a></li>
+      <li><a href="https://1stcontact.ai/resources">Resources</a></li> 
+      <li><a href="https://1stcontact.ai/resources/training-videos">Training Videos</a></li>
+      <li><a href="https://1stcontact.ai/contact">Contact us</a></li>
+      
+    </ul>
+    <div class="mobile-buttons">
+      <a href="https://blog.1stcontact.ai" class="btnb btnb-primary btnb-block">Blog</a>
+      <a href="https://crm.1stcontact.ai" class="btnb btnb-primary btnb-block">Login</a>
+      <a href="https://1stcontact.ai/trial" class="btnb btnb-primary btnb-block">Start Free Trial</a>
+      <a href="https://1stcontact.ai/schedule-a-demo" class="btnb btnb-secondary btnb-block">Schedule Demo</a>
+    </div>
+  </div>
+</nav>
+
+
+<script>
+// Mobile-Optimized Navigation Script
+// Prevents multiple event listeners and reload issues
+
+(function() {
+  'use strict';
+  
+  // Prevent multiple initializations
+  if (window.mobileNavInitialized) {
+    return;
+  }
+  window.mobileNavInitialized = true;
+  
+  let mobileMenuOpen = false;
+  
+  function initMobileMenu() {
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    if (!mobileMenuButton || !mobileMenu) {
+      return;
+    }
+    
+    // Remove any existing event listeners
+    const newButton = mobileMenuButton.cloneNode(true);
+    mobileMenuButton.parentNode.replaceChild(newButton, mobileMenuButton);
+    
+    // Add optimized click handler
+    newButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      mobileMenuOpen = !mobileMenuOpen;
+      
+      if (mobileMenuOpen) {
+        mobileMenu.classList.add('show');
+        newButton.setAttribute('aria-expanded', 'true');
+        // Change icon to X
+        const icon = newButton.querySelector('i');
+        if (icon) {
+          icon.className = 'fas fa-times';
+        }
+      } else {
+        mobileMenu.classList.remove('show');
+        newButton.setAttribute('aria-expanded', 'false');
+        // Change icon back to hamburger
+        const icon = newButton.querySelector('i');
+        if (icon) {
+          icon.className = 'fas fa-bars';
+        }
+      }
+    }, { passive: false });
+    
+    // Close menu when clicking outside (optimized)
+    let outsideClickHandler = null;
+    
+    function handleOutsideClick(event) {
+      if (!mobileMenu.contains(event.target) && 
+          !newButton.contains(event.target) && 
+          mobileMenuOpen) {
+        mobileMenuOpen = false;
+        mobileMenu.classList.remove('show');
+        newButton.setAttribute('aria-expanded', 'false');
+        
+        // Reset icon
+        const icon = newButton.querySelector('i');
+        if (icon) {
+          icon.className = 'fas fa-bars';
+        }
+      }
+    }
+    
+    // Use capture phase to prevent conflicts
+    document.addEventListener('click', handleOutsideClick, { 
+      capture: true, 
+      passive: true 
+    });
+    
+    // Close menu on escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        mobileMenuOpen = false;
+        mobileMenu.classList.remove('show');
+        newButton.setAttribute('aria-expanded', 'false');
+        newButton.focus(); // Return focus for accessibility
+        
+        // Reset icon
+        const icon = newButton.querySelector('i');
+        if (icon) {
+          icon.className = 'fas fa-bars';
+        }
+      }
+    }, { passive: true });
+    
+    // Handle window resize to close mobile menu on desktop
+    let resizeTimeout;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(function() {
+        if (window.innerWidth > 1024 && mobileMenuOpen) {
+          mobileMenuOpen = false;
+          mobileMenu.classList.remove('show');
+          newButton.setAttribute('aria-expanded', 'false');
+          
+          // Reset icon
+          const icon = newButton.querySelector('i');
+          if (icon) {
+            icon.className = 'fas fa-bars';
+          }
+        }
+      }, 250);
+    }, { passive: true });
+    
+    // Accessibility improvements
+    newButton.setAttribute('aria-controls', 'mobile-menu');
+    newButton.setAttribute('aria-expanded', 'false');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    
+    // Update aria-hidden when menu toggles
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+          const isVisible = mobileMenu.classList.contains('show');
+          mobileMenu.setAttribute('aria-hidden', !isVisible);
+        }
+      });
+    });
+    
+    observer.observe(mobileMenu, { 
+      attributes: true, 
+      attributeFilter: ['class'] 
+    });
+  }
+  
+  // Enhanced initialization with multiple fallbacks
+  function initialize() {
+    if (document.readyState === 'loading') {
+      // DOM not ready yet
+      document.addEventListener('DOMContentLoaded', initMobileMenu, { once: true });
+    } else if (document.readyState === 'interactive') {
+      // DOM ready but resources may still be loading
+      if (document.getElementById('mobile-menu-button')) {
+        initMobileMenu();
+      } else {
+        // Elements might not be available yet, wait a bit
+        setTimeout(initMobileMenu, 100);
+      }
+    } else {
+      // DOM and resources are ready
+      initMobileMenu();
+    }
+  }
+  
+  // Start initialization
+  initialize();
+  
+})();
+</script>
